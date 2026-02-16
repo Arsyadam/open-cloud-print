@@ -1,0 +1,68 @@
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+
+# Environment variables
+.env
+.env.local
+.env.production
+.env.development
+
+# Database
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+logs/
+daemon/
+
+# Build outputs
+dist/
+build/
+*.exe
+*.msi
+*.deb
+*.rpm
+*.tar.gz
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# PM2
+.pm2/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Certificates (if any)
+*.pem
+*.key
+*.crt
+*.pfx
+
+# Backup files
+*.backup
+*.bak
+
+# Test coverage
+coverage/
+.nyc_output/

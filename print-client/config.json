@@ -1,0 +1,7 @@
+{
+  "serverUrl": "https://print-hub.yumindo.net",
+  "printerId": "printer-001",
+  "printerName": "Thermal Printer Cabang Malang",
+  "location": "Malang",
+  "rawprintUrl": "http://localhost:9100"
+}

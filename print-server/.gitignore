@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.env.local
+database.db
+daemon/
+*.err
+*.out
+.DS_Store

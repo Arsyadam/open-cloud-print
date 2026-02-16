@@ -1,0 +1,24 @@
+directories:
+  output: dist-electron
+  buildResources: build
+appId: com.arsyadam.printclient
+productName: Print Client
+copyright: Copyright © 2026 Arsyad Ali Mahardika
+files:
+  - filter:
+      - src/**/*
+      - assets/**/*
+      - pnpm-lock.yaml
+extraResources:
+  - from: src/RawPrinterCLI.exe
+    to: extraResources/RawPrinterCLI.exe
+win:
+  target: nsis
+  icon: assets/icon.png
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  runAfterFinish: true
+electronVersion: 28.3.3

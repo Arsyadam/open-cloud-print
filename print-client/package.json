@@ -1,0 +1,60 @@
+{
+  "name": "print-client",
+  "version": "1.0.0",
+  "description": "Remote Print Client for WebSocket-based printing",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "keywords": [
+    "print",
+    "client",
+    "websocket"
+  ],
+  "author": "Arsyad Ali Mahardika",
+  "license": "MIT",
+  "build": {
+    "appId": "com.arsyadam.printclient",
+    "productName": "Print Client",
+    "copyright": "Copyright © 2026 Arsyad Ali Mahardika",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "pnpm-lock.yaml"
+    ],
+    "directories": {
+      "output": "dist-electron"
+    },
+    "extraResources": [
+      {
+        "from": "src/RawPrinterCLI.exe",
+        "to": "extraResources/RawPrinterCLI.exe"
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true
+    },
+    "compression": "maximum"
+  },
+  "dependencies": {
+    "electron-store": "8.1.0",
+    "socket.io-client": "^4.8.3"
+  },
+  "devDependencies": {
+    "archiver": "^7.0.1",
+    "electron": "^28.2.0",
+    "electron-builder": "^26.7.0",
+    "node-windows": "^1.0.0-beta.8",
+    "pkg": "^5.8.1"
+  }
+}
