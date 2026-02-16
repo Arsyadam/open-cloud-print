@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Print Hub - Remote Print Management</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: 0 0% 100%;
+            --foreground: 222.2 84% 4.9%;
+            --card: 0 0% 100%;
+            --card-foreground: 222.2 84% 4.9%;
+            --popover: 0 0% 100%;
+            --popover-foreground: 222.2 84% 4.9%;
+            --primary: 222.2 47.4% 11.2%;
+            --primary-foreground: 210 40% 98%;
+            --secondary: 210 40% 96.1%;
+            --secondary-foreground: 222.2 47.4% 11.2%;
+            --muted: 210 40% 96.1%;
+            --muted-foreground: 215.4 16.3% 46.9%;
+            --accent: 210 40% 96.1%;
+            --accent-foreground: 222.2 47.4% 11.2%;
+            --destructive: 0 84.2% 60.2%;
+            --destructive-foreground: 210 40% 98%;
+            --border: 214.3 31.8% 91.4%;
+            --input: 214.3 31.8% 91.4%;
+            --ring: 222.2 84% 4.9%;
+            --radius: 0.5rem;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: hsl(var(--background));
+            color: hsl(var(--foreground));
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid hsl(var(--border));
+            padding-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            color: hsl(var(--foreground));
+        }
+
+        .subtitle {
+            color: hsl(var(--muted-foreground));
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card {
+            background: hsl(var(--card));
+            border: 1px solid hsl(var(--border));
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            transition: box-shadow 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        .card h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: hsl(var(--foreground));
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: hsl(var(--foreground));
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            background: hsl(var(--background));
+            border: 1px solid hsl(var(--input));
+            border-radius: calc(var(--radius) - 2px);
+            font-size: 0.875rem;
+            font-family: inherit;
+            color: hsl(var(--foreground));
+            transition: all 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: hsl(var(--ring));
+            box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: hsl(var(--muted-foreground));
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 0.5rem center;
+            background-size: 1rem;
+            padding-right: 2.5rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 0.5rem 1rem;
+            background: hsl(var(--primary));
+            color: hsl(var(--primary-foreground));
+            border: none;
+            border-radius: calc(var(--radius) - 2px);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        button:hover {
+            background: hsl(var(--primary) / 0.9);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background: hsl(var(--secondary));
+            color: hsl(var(--secondary-foreground));
+        }
+
+        button.secondary:hover {
+            background: hsl(var(--secondary) / 0.8);
+        }
+
+        .printer-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .printer-list::-webkit-scrollbar {
+            width: 0.5rem;
+        }
+
+        .printer-list::-webkit-scrollbar-track {
+            background: hsl(var(--muted));
+        }
+
+        .printer-list::-webkit-scrollbar-thumb {
+            background: hsl(var(--muted-foreground) / 0.3);
+            border-radius: 0.25rem;
+        }
+
+        .printer-item {
+            padding: 0.75rem;
+            border: 1px solid hsl(var(--border));
+            border-radius: calc(var(--radius) - 2px);
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .printer-item:hover {
+            background: hsl(var(--accent));
+            border-color: hsl(var(--ring));
+        }
+
+        .printer-item.selected {
+            background: hsl(var(--accent));
+            border-color: hsl(var(--ring));
+            box-shadow: 0 0 0 1px hsl(var(--ring));
+        }
+
+        .printer-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        .printer-info {
+            font-size: 0.75rem;
+            color: hsl(var(--muted-foreground));
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.125rem 0.625rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-left: 0.5rem;
+        }
+
+        .status-online {
+            background: hsl(142.1 76.2% 36.3% / 0.1);
+            color: hsl(142.1 70.6% 45.3%);
+        }
+
+        .status-offline {
+            background: hsl(var(--muted));
+            color: hsl(var(--muted-foreground));
+        }
+
+        .log-container {
+            background: hsl(var(--muted));
+            padding: 1rem;
+            border-radius: var(--radius);
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.75rem;
+            height: 250px;
+            overflow-y: auto;
+            margin-top: 1.5rem;
+            border: 1px solid hsl(var(--border));
+        }
+
+        .log-container::-webkit-scrollbar {
+            width: 0.5rem;
+        }
+
+        .log-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .log-container::-webkit-scrollbar-thumb {
+            background: hsl(var(--muted-foreground) / 0.3);
+            border-radius: 0.25rem;
+        }
+
+        .log-entry {
+            margin-bottom: 0.25rem;
+            padding: 0.125rem 0;
+        }
+
+        .log-time {
+            color: hsl(var(--muted-foreground));
+        }
+
+        .log-info { color: hsl(221.2 83.2% 53.3%); }
+        .log-success { color: hsl(142.1 70.6% 45.3%); }
+        .log-error { color: hsl(0 84.2% 60.2%); }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: hsl(var(--muted-foreground));
+            font-size: 0.875rem;
+        }
+
+        .selected-info {
+            background: hsl(var(--accent));
+            padding: 0.75rem 1rem;
+            border-radius: calc(var(--radius) - 2px);
+            margin-bottom: 1rem;
+            font-size: 0.875rem;
+            border: 1px solid hsl(var(--border));
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid currentColor;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .helper-text {
+            font-size: 0.75rem;
+            color: hsl(var(--muted-foreground));
+            margin-top: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Print Hub Management Console</h1>
+            <p class="subtitle">Remote Print Server Control Panel</p>
+        </header>
+
+        <div class="grid">
+            <div class="card">
+                <h2>Server Configuration</h2>
+                <div class="form-group">
+                    <label>Server URL</label>
+                    <input type="text" id="serverUrl" value="https://print-hub.yumindo.net">
+                </div>
+                <div class="form-group">
+                    <label>API Key</label>
+                    <input type="password" id="apiKey" value="b5172a6df77699439a88a5e3f509412b072dac5317c32689b987e9be5ef82923">
+                </div>
+                <button id="refreshBtn">Refresh Client List</button>
+            </div>
+
+            <div class="card">
+                <h2>Online Clients</h2>
+                <div id="printerList" class="printer-list">
+                    <div class="empty-state">No clients found. Click scan.</div>
+                </div>
+            </div>
+
+            <div class="card" style="grid-column: 1 / -1;">
+                <h2>Remote Print Execution</h2>
+                <div id="selectedInfo" class="selected-info" style="display: none;">
+                    Targeting Client: <span id="selectedPrinterName"></span>
+                </div>
+                <div class="form-group">
+                    <label>Local Printer (Select discovered printer)</label>
+                    <select id="localPrinter" style="width: 100%; font-weight: bold; padding: 12px; color: #1e293b;">
+                        <option value="">-- Click Load Printers below --</option>
+                    </select>
+                    <div style="margin-top: 8px;">
+                        <button id="refreshLocalBtn" class="secondary" style="width: 100%;">Step 1: Get Printers From Client</button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Print Commands (TSPL)</label>
+                    <textarea id="printData" rows="6" placeholder="SIZE 40 mm, 30 mm..."></textarea>
+                </div>
+                <div class="button-group" style="grid-template-columns: repeat(3, 1fr);">
+                    <button id="sampleTSPLBtn" class="secondary">Load Sample</button>
+                    <button id="goldenTestBtn" style="background-color: #f59e0b; color: white;">DEBUG: Golden</button>
+                    <button id="printBtn" class="primary" disabled style="background-color: #10b981;">Step 2: EXECUTE PRINT</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="log-container" id="logPanel">
+            <div class="log-entry"><span class="log-time">[System]</span> <span class="log-info">Console ready</span></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script>
+        let selectedPrinterId = null;
+        let printers = [];
+        let socket = null;
+
+        const elements = {
+            log: document.getElementById('logPanel'),
+            printerList: document.getElementById('printerList'),
+            refreshBtn: document.getElementById('refreshBtn'),
+            printBtn: document.getElementById('printBtn'),
+            selectedInfo: document.getElementById('selectedInfo'),
+            selectedName: document.getElementById('selectedPrinterName'),
+            serverUrl: document.getElementById('serverUrl'),
+            apiKey: document.getElementById('apiKey'),
+            printData: document.getElementById('printData'),
+            localPrinter: document.getElementById('localPrinter'),
+            refreshLocalBtn: document.getElementById('refreshLocalBtn')
+        };
+
+        function log(message, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span class="log-time">[${time}]</span> <span class="log-${type}">${message}</span>`;
+            elements.log.appendChild(entry);
+            elements.log.scrollTop = elements.log.scrollHeight;
+            console.log(`[${type}] ${message}`);
+        }
+
+        function initSocket() {
+            const url = elements.serverUrl.value.trim().replace(/\/$/, '');
+            if (!url || (socket && socket.io.uri === url)) return;
+            if (socket) socket.disconnect();
+            
+            log(`Opening WebSocket to: ${url}`, 'info');
+            socket = io(url);
+            
+            socket.on('connect', () => log('CHANNEL OPENED (Live Sync Ready)', 'success'));
+            socket.on('connect_error', (err) => log(`CHANNEL ERROR: ${err.message}`, 'error'));
+            
+            socket.on('local-printers-list', (data) => {
+                log(`RECEIVED: ${data.printers.length} local printers discovered`, 'success');
+                if (data.printerId === selectedPrinterId) {
+                    populateLocalPrinters(data.printers);
+                }
+            });
+        }
+
+        function populateLocalPrinters(printerArray) {
+            elements.localPrinter.innerHTML = '';
+            if (!printerArray || printerArray.length === 0) {
+                elements.localPrinter.innerHTML = '<option value="">(No printers found on client)</option>';
+                return;
+            }
+            
+            printerArray.forEach(p => {
+                const option = document.createElement('option');
+                option.value = p.name;
+                option.textContent = p.name + (p.isDefault ? ' (Default)' : '');
+                elements.localPrinter.appendChild(option);
+                if (p.name.includes('Gprinter') || p.isDefault) option.selected = true;
+            });
+            log('Dropdown Updated!', 'info');
+        }
+
+        async function fetchPrinters() {
+            const url = elements.serverUrl.value.trim().replace(/\/$/, '');
+            const key = elements.apiKey.value;
+            elements.refreshBtn.disabled = true;
+            log('Fetching online clients...', 'info');
+            try {
+                const response = await fetch(`${url}/api/printers`, { headers: { 'x-api-key': key } });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                printers = await response.json();
+                renderPrinters();
+                log(`Found ${printers.length} online client(s)`, 'success');
+                initSocket();
+            } catch (err) {
+                log(`Scan failed: ${err.message}`, 'error');
+            } finally {
+                elements.refreshBtn.disabled = false;
+            }
+        }
+
+        function renderPrinters() {
+            elements.printerList.innerHTML = printers.length === 0 ? '<div class="empty-state">No clients currently connected</div>' : '';
+            printers.forEach(p => {
+                const div = document.createElement('div');
+                div.className = `printer-item ${selectedPrinterId === p.id ? 'selected' : ''}`;
+                div.onclick = () => selectPrinter(p);
+                div.innerHTML = `
+                    <div class="printer-name">${p.name} <span class="${p.online ? 'status-online' : 'status-offline'} status-badge">${p.online ? 'Online' : 'Offline'}</span></div>
+                    <div class="printer-info">ID: ${p.id} | ${p.location}</div>
+                `;
+                elements.printerList.appendChild(div);
+            });
+        }
+
+        function selectPrinter(printer) {
+            selectedPrinterId = printer.id;
+            elements.selectedName.textContent = `${printer.name} (${printer.id})`;
+            elements.selectedInfo.style.display = 'block';
+            elements.printBtn.disabled = false;
+            renderPrinters();
+            log(`Target client set: ${printer.name}`, 'info');
+            loadLocalPrinters();
+        }
+
+        async function loadLocalPrinters() {
+            if (!selectedPrinterId) return;
+            const url = elements.serverUrl.value.trim().replace(/\/$/, '');
+            const key = elements.apiKey.value;
+            
+            elements.refreshLocalBtn.disabled = true;
+            log(`Requesting local printer list from ${selectedPrinterId}...`, 'info');
+            
+            try {
+                const response = await fetch(`${url}/api/printers/${selectedPrinterId}/local`, { headers: { 'x-api-key': key } });
+                if (!response.ok) throw new Error('Server rejected request');
+                log('Signal sent. Waiting for Client response...', 'info');
+            } catch (err) {
+                log(`Failed to signal client: ${err.message}`, 'error');
+            } finally {
+                elements.refreshLocalBtn.disabled = false;
+            }
+        }
+
+        async function sendPrintJob() {
+            const url = elements.serverUrl.value.trim().replace(/\/$/, '');
+            const key = elements.apiKey.value;
+            const data = elements.printData.value;
+            const selectedLocal = elements.localPrinter.value;
+
+            if (!selectedLocal) { log('ERR: Select a printer from the list!', 'error'); return; }
+            if (!data.trim()) { log('ERR: Write something to print!', 'error'); return; }
+
+            elements.printBtn.disabled = true;
+            log(`Sending job to ${selectedLocal}...`, 'info');
+            try {
+                const response = await fetch(`${url}/api/print`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-api-key': key },
+                    body: JSON.stringify({ printerId: selectedPrinterId, printer: selectedLocal, data: data })
+                });
+                const result = await response.json();
+                if (!response.ok) throw new Error(result.error);
+                log(`SENT! Job ID: #${result.jobId}`, 'success');
+                trackJob(result.jobId);
+            } catch (err) {
+                log(`CRITICAL: ${err.message}`, 'error');
+                elements.printBtn.disabled = false;
+            }
+        }
+
+        async function trackJob(jobId) {
+            const url = elements.serverUrl.value.trim().replace(/\/$/, '');
+            const key = elements.apiKey.value;
+            const interval = setInterval(async () => {
+                try {
+                    const response = await fetch(`${url}/api/jobs/${jobId}`, { headers: { 'x-api-key': key } });
+                    const job = await response.json();
+                    if (job.status === 'completed') {
+                        log(`DONE: Physical print complete!`, 'success');
+                        clearInterval(interval);
+                        elements.printBtn.disabled = false;
+                    } else if (job.status === 'failed') {
+                        log(`FAILED: ${job.error_message}`, 'error');
+                        clearInterval(interval);
+                        elements.printBtn.disabled = false;
+                    }
+                } catch (e) { clearInterval(interval); elements.printBtn.disabled = false; }
+            }, 2000);
+        }
+
+        elements.refreshBtn.onclick = fetchPrinters;
+        elements.refreshLocalBtn.onclick = loadLocalPrinters;
+        elements.printBtn.onclick = sendPrintJob;
+        
+        document.getElementById('sampleTSPLBtn').onclick = () => {
+            elements.printData.value = 'SIZE 40 mm, 30 mm\nGAP 3 mm, 0 mm\nDIRECTION 1\nCLS\nTEXT 20,20,"3",0,1,1,"TSPL SUCCESS!"\nPRINT 1,1\n';
+            log('TSPL Content Loaded.', 'info');
+        };
+
+        document.getElementById('goldenTestBtn').onclick = () => {
+            elements.printData.value = 'TRIGGER_GOLDEN_TEST';
+            log('Golden Test Trigger Ready.', 'info');
+        };
+
+        initSocket();
+    </script>
+</body>
+</html>

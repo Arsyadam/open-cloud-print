@@ -31,10 +31,18 @@ const printLimiter = rateLimit({
   message: 'Too many print requests, please slow down.'
 });
 
+const path = require('path');
+
 // Middleware
 app.use(cors());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ limit: '50mb', extended: true }));
+
+// Serve static files for landing/demo
+app.get('/demo', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'print-demo.html'));
+});
+
 app.use('/api/', limiter);
 
 const server = http.createServer(app);
@@ -211,6 +219,21 @@ io.on('connection', (socket) => {
     socket.emit('pong');
   });
 
+  // Get local printers list from client
+  socket.on('local-printers-response', (data) => {
+    const { requestId, printers } = data;
+    const printerIdToEmit = data.printerId || findPrinterIdBySocket(socket.id);
+    
+    console.log(`[${getTimestamp()}] Received ${printers ? printers.length : 0} local printers from ${printerIdToEmit} (Request: ${requestId})`);
+    
+    // Emit to all connected web clients
+    io.emit('local-printers-list', { 
+      printerId: printerIdToEmit,
+      requestId,
+      printers 
+    });
+  });
+
   // Handle disconnection
   socket.on('disconnect', () => {
     console.log(`[${getTimestamp()}] Client disconnected: ${socket.id}`);
@@ -233,6 +256,20 @@ io.on('connection', (socket) => {
 });
 
 // REST API Endpoints
+
+// Root endpoint
+app.get('/', (req, res) => {
+  res.json({ 
+    status: 'ok',
+    message: 'Print Hub Server v1.0',
+    endpoints: {
+      health: '/health',
+      printers: '/api/printers',
+      print: '/api/print',
+      jobs: '/api/jobs'
+    }
+  });
+});
 
 // Health check (no auth required)
 app.get('/health', (req, res) => {
@@ -281,6 +318,36 @@ app.get('/api/printers/:id', validateApiKey, (req, res) => {
   });
 });
 
+// Serve static files for landing/demo
+app.get('/demo', (req, res) => {
+  const path = require('path');
+  res.sendFile(path.join(__dirname, '..', 'print-demo.html'));
+});
+
+// Request local printers list from a specific client
+app.get('/api/printers/:id/local', validateApiKey, (req, res) => {
+  const { id } = req.params;
+  
+  if (!activePrinters.has(id)) {
+    return res.status(404).json({ 
+      error: 'Printer offline or not found',
+      printerId: id 
+    });
+  }
+  
+  const requestId = Math.random().toString(36).substr(2, 9);
+  const printerSocket = activePrinters.get(id);
+  
+  // Send request to client
+  io.to(printerSocket.socketId).emit('get-local-printers', { requestId });
+  
+  res.json({ 
+    success: true,
+    requestId,
+    message: 'Request sent to client. Listen to socket event "local-printers-list" for response.'
+  });
+});
+
 // Send print job
 app.post('/api/print', printLimiter, validateApiKey, (req, res) => {
   const { printerId, printer, data } = req.body;
@@ -293,34 +360,39 @@ app.post('/api/print', printLimiter, validateApiKey, (req, res) => {
   
   if (!activePrinters.has(printerId)) {
     return res.status(404).json({ 
-      error: 'Printer offline or not found',
+      error: 'Selected client is offline or not found',
       printerId 
     });
   }
 
+  // Save to DB and emit to socket
   db.run(
     `INSERT INTO jobs (printer_id, printer_name, data, status, api_key) VALUES (?, ?, ?, 'pending', ?)`,
-    [printerId, printer || 'default', data, req.apiKey || 'none'], 
+    [printerId, printer || 'default', typeof data === 'string' ? data : JSON.stringify(data), req.apiKey || 'demo'], 
     function(err) {
       if (err) {
         return res.status(500).json({ error: err.message });
       }
       
-      const jobId = this.lastID;
+      // LOG DATA FOR DEBUGGING
+      console.log(`[${getTimestamp()}] Received Job Data (${typeof data}):`, JSON.stringify(data).substring(0, 100));
       
+      const jobId = this.lastID;
       const printerSocket = activePrinters.get(printerId);
+      
       io.to(printerSocket.socketId).emit('print-job', { 
         jobId, 
-        printer: printer || 'default', 
+        printer: printer || null, 
         data 
       });
       
-      console.log(`[${getTimestamp()}] Print job #${jobId} sent to ${printerId}`);
+      console.log(`[${getTimestamp()}] Print job #${jobId} sent to client ${printerId}` + (printer ? ` target: ${printer}` : ''));
       
       res.json({ 
         success: true, 
         jobId,
-        message: 'Print job sent to printer'
+        message: `Job #${jobId} sent successfully` + (printer ? ` to ${printer}` : ''),
+        status: 'pending'
       });
     }
   );
@@ -408,7 +480,16 @@ app.get('/api/logs', validateApiKey, (req, res) => {
   );
 });
 
-// Utility function
+// Utility functions
+function findPrinterIdBySocket(socketId) {
+  for (let [id, printer] of activePrinters.entries()) {
+    if (printer.socketId === socketId) {
+      return id;
+    }
+  }
+  return null;
+}
+
 function getTimestamp() {
   return new Date().toLocaleString('id-ID', {
     year: 'numeric',
